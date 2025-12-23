@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Management Portal</title>
+    <style>
+        /* --- CSS STYLES --- */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 30px; }
+
+        /* Dashboard Cards */
+        .dashboard-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 300px; text-align: center; }
+        .card h3 { margin-top: 0; color: #34495e; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        
+        /* Buttons */
+        button { cursor: pointer; padding: 10px 15px; border: none; border-radius: 4px; font-weight: bold; color: white; margin: 5px; transition: 0.3s; }
+        .btn-green { background-color: #27ae60; } .btn-green:hover { background-color: #219150; }
+        .btn-purple { background-color: #8e44ad; } .btn-purple:hover { background-color: #732d91; }
+        .btn-blue { background-color: #2980b9; } .btn-blue:hover { background-color: #21618c; }
+        .btn-orange { background-color: #e67e22; } .btn-orange:hover { background-color: #d35400; }
+        .btn-red { background-color: #c0392b; } .btn-red:hover { background-color: #a93226; }
+        .btn-dark { background-color: #34495e; width: 100%; margin-top: 10px; }
+        button:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #34495e; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        #studentListSection { display: none; margin-top: 20px; background: white; padding: 20px; border-radius: 8px; }
+
+        /* Badges */
+        .badge-book { display: inline-block; padding: 4px 8px; margin: 2px; background-color: #e67e22; color: white; border-radius: 12px; font-size: 0.85em; }
+        .badge-subject { display: inline-block; padding: 4px 8px; margin: 2px; background-color: #8e44ad; color: white; border-radius: 12px; font-size: 0.85em; }
+        .remove-x { cursor: pointer; margin-left: 5px; font-weight: bold; color: #ecf0f1; } .remove-x:hover { color: #c0392b; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: white; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 50%; border-radius: 8px; }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; } .close:hover { color: black; }
+        input, select { width: 100%; padding: 8px; margin: 8px 0; display: inline-block; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎓 College Management Portal</h1>
+
+    <div class="dashboard-grid">
+        <div class="card" style="border-left: 5px solid #27ae60;">
+            <h3>Class Management</h3>
+            <button class="btn-green" onclick="openModal('classModal')">Add New Class</button>
+            <button class="btn-green" onclick="window.location.href='classes.html'">Show Existing Classes</button>
+        </div>
+        <div class="card" style="border-left: 5px solid #8e44ad;">
+            <h3>Subject Management</h3>
+            <button class="btn-purple" onclick="openModal('subjectModal')">Add New Subject</button>
+            <button class="btn-purple" onclick="window.location.href='subjects.html'">Show Existing Subjects</button>
+        </div>
+        <div class="card" style="border-left: 5px solid #2980b9;">
+            <h3>Student Management</h3>
+            <button class="btn-blue" onclick="openModal('studentModal')">Add New Student</button>
+            <button class="btn-blue" onclick="toggleStudentList()">Show Existing Students</button>
+            <button class="btn-dark" onclick="openMasterModal()">📄 Master Data List</button>
+        </div>
+        <div id="libraryCard" class="card" style="border-left: 5px solid #e67e22;">
+            <h3>Library Management</h3>
+            <button class="btn-orange" onclick="openModal('bookModal')">Add New Book</button>
+            <button class="btn-orange" onclick="window.location.href='books.html'">Show Existing Books</button>
+        </div>
+    </div>
+
+    <div id="studentListSection">
+        <h2 style="color: #2980b9;">Student List</h2>
+        <table id="studentsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Mobile No</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <button class="btn-dark" onclick="toggleStudentList()" style="width: auto; margin-top: 15px;">Close List</button>
+    </div>
+</div>
+
+<!-- Modals -->
+<div id="studentModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('studentModal')">&times;</span>
+        <h3>Add New Student</h3>
+        <input type="text" id="rollNo" placeholder="Roll No">
+        <input type="text" id="studentName" placeholder="Name">
+        <input type="text" id="mobileNumber" placeholder="Mobile Number">
+        <button class="btn-blue" onclick="saveStudent()">Save</button>
+    </div>
+</div>
+
+<div id="classModal" class="modal"><div class="modal-content"><span class="close" onclick="closeModal('classModal')">&times;</span><h3>Add New Class</h3><input type="text" id="className" placeholder="Class Name"><button class="btn-green" onclick="saveClass()">Save</button></div></div>
+<div id="subjectModal" class="modal"><div class="modal-content"><span class="close" onclick="closeModal('subjectModal')">&times;</span><h3>Add New Subject</h3><input type="text" id="subjectName" placeholder="Subject Name"><button class="btn-purple" onclick="saveSubject()">Save</button></div></div>
+<div id="bookModal" class="modal"><div class="modal-content"><span class="close" onclick="closeModal('bookModal')">&times;</span><h3>Add New Book</h3><input type="text" id="newBookName" placeholder="Book Name"><button class="btn-orange" onclick="saveBook()">Save</button></div></div>
+
+<div id="assignBookModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('assignBookModal')">&times;</span>
+        <h3>Assign Book to Student</h3>
+        <input type="hidden" id="assignBookStudentId">
+        <label>Select Book:</label>
+        <select id="bookSelect"></select>
+        <button class="btn-orange" onclick="submitBookAssignment()">Assign Book</button>
+    </div>
+</div>
+
+<div id="assignSubjectModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('assignSubjectModal')">&times;</span>
+        <h3>Assign Subject to Student</h3>
+        <input type="hidden" id="assignSubjectStudentId">
+        <label>Select Subject:</label>
+        <select id="subjectSelect"></select>
+        <button class="btn-purple" onclick="submitSubjectAssignment()">Assign Subject</button>
+    </div>
+</div>
+
+<div id="assignClassModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('assignClassModal')">&times;</span>
+        <h3>Assign Class to Student</h3>
+        <input type="hidden" id="assignClassStudentId">
+        <label>Select Class:</label>
+        <select id="classSelect"></select>
+        <button class="btn-green" onclick="submitClassAssignment()">Assign Class</button>
+    </div>
+</div>
+
+<div id="masterDataModal" class="modal">
+    <div class="modal-content" style="width: 80%;">
+        <span class="close" onclick="closeModal('masterDataModal')">&times;</span>
+        <h3>Master Data List</h3>
+        <table id="masterTable">
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Student Name</th>
+                    <th>Mobile No</th>
+                    <th>Class</th>
+                    <th>Enrolled Subjects</th>
+                    <th>Assigned Books</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function openModal(id) { document.getElementById(id).style.display = "block"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    // --- STUDENT ---
+    function toggleStudentList() {
+        let section = document.getElementById("studentListSection");
+        if(section.style.display === "none" || section.style.display === "") {
+            section.style.display = "block"; loadStudents();
+        } else { section.style.display = "none"; }
+    }
+
+    function saveStudent() {
+        const rollNoVal = document.getElementById("rollNo").value;
+        const nameVal = document.getElementById("studentName").value;
+        const mobileVal = document.getElementById("mobileNumber").value;
+
+        if(!rollNoVal || !nameVal) {
+            alert("Please enter Roll No and Name");
+            return;
+        }
+
+        fetch('/api/student/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                rollNo: rollNoVal,
+                studentName: nameVal,
+                mobileNumber: mobileVal
+            })
+        })
+        .then(res => {
+            if (res.ok) {
+                alert("Student Added!");
+                closeModal('studentModal');
+                loadStudents();
+                
+                document.getElementById("rollNo").value = "";
+                document.getElementById("studentName").value = "";
+                document.getElementById("mobileNumber").value = "";
+            } else {
+                res.text().then(msg => alert("Error: " + msg));
+            }
+        });
+    }
+
+    function loadStudents() {
+        fetch('/api/student/all')
+        .then(res => res.json())
+        .then(data => {
+            let tbody = document.getElementById("studentsTable").getElementsByTagName("tbody")[0];
+            tbody.innerHTML = "";
+            
+            if(data.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='5' style='text-align:center'>No students found</td></tr>";
+                return;
+            }
+
+            data.forEach(s => {
+                let row = tbody.insertRow();
+                let safeId = s.studentId || s.id;
+                
+                row.insertCell(0).innerText = safeId;
+                row.insertCell(1).innerText = s.rollNo;
+                row.insertCell(2).innerText = s.studentName;
+                row.insertCell(3).innerText = s.mobileNumber || "N/A";
+
+                let actions = row.insertCell(4);
+                actions.innerHTML = `
+                    <button class="btn-green" onclick="openAssignClassModal(${safeId})">Class</button>
+                    <button class="btn-purple" onclick="openAssignSubjectModal(${safeId})">Subject</button>
+                    <button class="btn-orange btn-v2-book" onclick="openAssignBookModal(${safeId})">Book</button>
+                    <button class="btn-red" onclick="deleteStudent(${safeId})">Delete</button>
+                `;
+            });
+        });
+    }
+
+    function deleteStudent(id) {
+        if(confirm("Are you sure?")) {
+            fetch('/api/student/delete?id=' + id, { method: 'DELETE' })
+                .then(res => { if(res.ok) loadStudents(); });
+        }
+    }
+
+    // --- CLASSES ---
+    function saveClass() {
+        fetch('/api/class/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ className: document.getElementById("className").value })})
+        .then(res => { if(res.ok) { alert("Class Added!"); closeModal('classModal'); }});
+    }
+    function openAssignClassModal(id) {
+        document.getElementById('assignClassStudentId').value = id;
+        fetch('/api/class/all').then(res => res.json()).then(classes => {
+            let select = document.getElementById('classSelect'); select.innerHTML = "";
+            if(classes.length===0) select.add(new Option("No classes available",""));
+            else classes.forEach(c => {
+                let cId = c.classId || c.id;
+                select.add(new Option(c.className, cId));
+            });
+            openModal('assignClassModal');
+        });
+    }
+    function submitClassAssignment() {
+        let sId = document.getElementById('assignClassStudentId').value;
+        let cId = document.getElementById('classSelect').value;
+        if(!cId) return alert("Select a class");
+        fetch(`/api/student/assign-class?studentId=${sId}&classId=${cId}`, { method:'POST' })
+        .then(res => res.text()).then(msg => { alert(msg); closeModal('assignClassModal'); });
+    }
+
+    // --- SUBJECTS ---
+    function saveSubject() {
+        fetch('/api/subject/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ subjectName: document.getElementById("subjectName").value })})
+        .then(res => { if(res.ok) { alert("Subject Added!"); closeModal('subjectModal'); }});
+    }
+    function openAssignSubjectModal(id) {
+        document.getElementById('assignSubjectStudentId').value = id;
+        fetch('/api/subject/all').then(res => res.json()).then(subjects => {
+            let select = document.getElementById('subjectSelect'); select.innerHTML = "";
+            if(subjects.length===0) select.add(new Option("No subjects available",""));
+            else subjects.forEach(sub => {
+                let id = sub.subjectId || sub.id; 
+                select.add(new Option(sub.subjectName, id));
+            });
+            openModal('assignSubjectModal');
+        });
+    }
+    function submitSubjectAssignment() {
+        let sId = document.getElementById('assignSubjectStudentId').value;
+        let subId = document.getElementById('subjectSelect').value;
+        if(!subId) return alert("Select a subject");
+        fetch(`/api/subject/assign?studentId=${sId}&subjectId=${subId}`, { method:'POST' })
+        .then(res => res.text()).then(msg => { alert(msg); closeModal('assignSubjectModal'); });
+    }
+
+    // --- BOOKS ---
+    function saveBook() {
+        fetch('/api/book/add', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bookName: document.getElementById("newBookName").value })})
+        .then(res => { if(res.ok) { alert("Book Added!"); closeModal('bookModal'); } else { res.text().then(msg => alert(msg)); }});
+    }
+    function openAssignBookModal(id) {
+        document.getElementById('assignBookStudentId').value = id;
+        fetch('/api/book/all')
+        .then(res => {
+            if (!res.ok) return res.text().then(text => { alert(text); throw new Error(text); });
+            return res.json();
+        })
+        .then(books => {
+            let select = document.getElementById('bookSelect'); select.innerHTML = "";
+            if(books.length===0) select.add(new Option("No books available",""));
+            else books.forEach(b => select.add(new Option(b.bookName, b.id)));
+            openModal('assignBookModal');
+        })
+        .catch(() => {});
+    }
+    function submitBookAssignment() {
+        let sId = document.getElementById('assignBookStudentId').value;
+        let bId = document.getElementById('bookSelect').value;
+        if(!bId) return alert("Select a book");
+        fetch(`/api/library/assign?studentId=${sId}&bookId=${bId}`, { method:'POST' })
+        .then(res => res.text()).then(msg => { alert(msg); closeModal('assignBookModal'); });
+    }
+
+    // --- MASTER LIST ---
+    function openMasterModal() { openModal('masterDataModal'); loadMasterData(); }
+
+    function loadMasterData() {
+        fetch('/api/custom/master-list').then(res => res.json()).then(data => {
+            let tbody = document.getElementById("masterTable").getElementsByTagName("tbody")[0];
+            tbody.innerHTML = "";
+            data.forEach(s => {
+                let row = tbody.insertRow();
+                
+                row.insertCell(0).innerText = s.rollNo;
+                row.insertCell(1).innerText = s.studentName;
+                row.insertCell(2).innerText = s.mobileNumber || "N/A";
+                
+                let className = "N/A";
+                if(s.schoolClass) className = s.schoolClass.className;
+                row.insertCell(3).innerText = className;
+                
+                let safeId = s.studentId || s.id;
+
+                let subCell = row.insertCell(4);
+                if(s.subjects && s.subjects.length > 0) {
+                    s.subjects.forEach(sub => {
+                        let span = document.createElement("span"); span.className = "badge-subject";
+                        let subId = sub.subjectId || sub.id;
+                        span.innerHTML = `${sub.subjectName} <span class="remove-x" onclick="unassignSubject(${safeId}, ${subId})">x</span>`;
+                        subCell.appendChild(span); subCell.appendChild(document.createTextNode(" "));
+                    });
+                } else subCell.innerText = "-";
+                
+                let bCell = row.insertCell(5);
+                if(s.bookAllotments && s.bookAllotments.length > 0) {
+                    s.bookAllotments.forEach(allotment => {
+                        if(allotment.book) {
+                            let bName = allotment.book.bookName;
+                            let bId = allotment.book.bookId || allotment.book.id;
+                            
+                            let span = document.createElement("span"); span.className = "badge-book";
+                            span.innerHTML = `${bName} <span class="remove-x" onclick="unassignBook(${safeId}, ${bId})">x</span>`;
+                            bCell.appendChild(span); bCell.appendChild(document.createTextNode(" "));
+                        }
+                    });
+                } else bCell.innerText = "-";
+            });
+        });
+    }
+
+    function unassignBook(sId, bId) {
+        if(confirm("Return book?")) fetch(`/api/library/unassign?studentId=${sId}&bookId=${bId}`, { method:'DELETE' })
+        .then(res => res.text()).then(msg => { alert(msg); if(msg.includes("Successfully")) loadMasterData(); });
+    }
+    function unassignSubject(sId, subId) {
+        if(confirm("Unenroll Subject?")) fetch(`/api/subject/unassign?studentId=${sId}&subjectId=${subId}`, { method:'DELETE' })
+        .then(res => { if(res.ok) { alert("Unenrolled!"); loadMasterData(); }});
+    }
+
+    // Run this check immediately when the page loads
+    checkVersion();
+
+    function checkVersion() {
+        fetch('/api/student/version')
+        .then(res => res.text())
+        .then(version => {
+            console.log("Current Version: " + version);
+            
+            // IF VERSION 1 -> ACTIVATE HIDING
+            if(version === "1") {
+                activateVersion1Mode();
+            }
+        });
+    }
+
+    function activateVersion1Mode() {
+        // We use CSS Injection to hide everything cleanly
+        const v1Styles = document.createElement('style');
+        v1Styles.innerHTML = `
+            /* 1. Hide the entire Library Card */
+            #libraryCard {
+                display: none !important;
+            }
+
+            /* 2. Hide Mobile Number Input (in Add Student Modal) */
+            #mobileNumber {
+                display: none !important;
+            }
+
+            /* 3. Hide the 'Book' Button in Student List */
+            .btn-v2-book {
+                display: none !important;
+            }
+
+            /* 4. Hide 'Mobile No' Column in Tables */
+            /* Hides the 4th column in Student Table */
+            #studentsTable th:nth-child(4), #studentsTable td:nth-child(4) {
+                display: none !important;
+            }
+            /* Hides the 3rd column in Master Table (Mobile No) */
+            #masterTable th:nth-child(3), #masterTable td:nth-child(3) {
+                display: none !important;
+            }
+
+            /* 5. NEW: Hide 'Assigned Books' Column in Master Table */
+            /* This targets the LAST column (6th column) */
+            #masterTable th:nth-child(6), #masterTable td:nth-child(6) {
+                display: none !important;
+            }
+        `;
+        document.head.appendChild(v1Styles);
+        
+        // Update Title
+        document.querySelector("h1").innerText += " (V1 Mode)";
+    }
+</script>
+
+</body>
+</html>
